@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>পেমেন্ট করুন - bKash ও Nagad</title>
+  <title>পেমেন্ট গেটওয়ে - bKash ও Nagad</title>
   <style>
     * {
       box-sizing: border-box;
@@ -12,49 +12,495 @@
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
     body {
-      background-color: #f3f4f6;
-      color: #1f2937;
+      background: #e5e7eb;
+      color: #111827;
       display: flex;
       justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      padding: 20px;
-    }
-    .container {
-      background: #ffffff;
-      max-width: 460px;
-      width: 100%;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-      padding: 28px 24px;
-    }
-    .header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-    .header h1 {
-      font-size: 22px;
-      color: #111827;
-      margin-bottom: 6px;
-    }
-    .header p {
-      font-size: 14px;
-      color: #6b7280;
-    }
-    .card {
-      border: 1.5px solid #e5e7eb;
-      border-radius: 12px;
       padding: 16px;
-      margin-bottom: 16px;
+      min-height: 100vh;
     }
-    .card.bkash {
-      border-left: 5px solid #e2136e;
+    .gateway {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+      align-self: flex-start;
     }
-    .card.nagad {
-      border-left: 5px solid #f7941d;
-    }
-    .method-title {
+    .top-bar {
+      background: #0f766e;
+      color: #ffffff;
+      padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+    .amount-box .label {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    .amount-box .value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .lang-toggle {
+      display: flex;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #ffffff;
+      color: #0f766e;
+    }
+    .alert-banner {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-bottom: 1px solid #fecaca;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.45;
+    }
+    .body-pad {
+      padding: 16px;
+    }
+    .method-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .method-tab {
+      border: 2px solid #e5e7eb;
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .method-tab.active.bkash {
+      border-color: #e2136e;
+      background: #fdf2f8;
+      color: #be185d;
+    }
+    .method-tab.active.nagad {
+      border-color: #f7941d;
+      background: #fff7ed;
+      color: #c2410c;
+    }
+    .method-banner {
+      color: #ffffff;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .method-banner.bkash {
+      background: linear-gradient(90deg, #e2136e, #be185d);
+    }
+    .method-banner.nagad {
+      background: linear-gradient(90deg, #f7941d, #ea580c);
+    }
+    .method-banner span.sub {
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #111827;
+    }
+    .section-sub {
+      font-size: 13px;
+      color: #4b5563;
       margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .action-item {
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #6b7280;
+      background: #f9fafb;
+    }
+    .action-item.highlight {
+      border-color: #dc2626;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    .action-icon {
+      font-size: 18px;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .wallet-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f3f4f6;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .wallet-num {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #111827;
+    }
+    .copy-btn {
+      border: none;
+      background: #111827;
+      color: #ffffff;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn.copied {
+      background: #16a34a;
+    }
+    .field-group {
+      margin-bottom: 12px;
+    }
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+    .field-label .req {
+      color: #dc2626;
+    }
+    .trx-input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #ef4444;
+      border-radius: 9px;
+      font-size: 14px;
+      outline: none;
+    }
+    .trx-input:focus {
+      border-color: #0f766e;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid #111827;
+      background: #ffffff;
+      color: #111827;
+      font-size: 16px;
+      font-weight: 800;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .submit-btn:hover {
+      background: #111827;
+      color: #ffffff;
+    }
+    .receipt-box {
+      display: none;
+      margin-top: 14px;
+      background: #ecfdf5;
+      border: 1.5px solid #10b981;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      color: #065f46;
+      line-height: 1.6;
+    }
+    .warning-box {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed #d1d5db;
+      font-size: 12px;
+      color: #4b5563;
+      line-height: 1.55;
+    }
+    .warning-box .warn-head {
+      color: #dc2626;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="gateway">
+    <div class="top-bar">
+      <div class="amount-box">
+        <div class="label" id="amtLabel">নির্ধারিত পরিমাণ</div>
+        <div class="value" id="amtValue">BDT 1000</div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btnBn" onclick="setLang('bn')">বাং</button>
+        <button class="lang-btn" id="btnEn" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+
+    <div class="alert-banner" id="alertBanner">
+      আপনি যদি টাকার পরিমাণ পরিবর্তন করেন, পেমেন্ট যাচাই করতে সমস্যা হতে পারে।
+    </div>
+
+    <div class="body-pad">
+      <div class="method-tabs">
+        <button class="method-tab bkash active" id="tabBkash" onclick="selectMethod('bkash')">
+          <span>bKash</span>
+        </button>
+        <button class="method-tab nagad" id="tabNagad" onclick="selectMethod('nagad')">
+          <span>Nagad</span>
+        </button>
+      </div>
+
+      <div class="method-banner bkash" id="methodBanner">
+        <span id="methodName">bKash Deposit</span>
+        <span class="sub" id="methodBadge">Personal / Send Money</span>
+      </div>
+
+      <div class="section-title" id="walletTitle">Wallet No *</div>
+      <div class="section-sub" id="walletDesc">
+        এই নম্বরটি শুধুমাত্র গ্রহণ করে <strong>"সেন্ড মানি" (Send Money)</strong>। Cash Out ব্যবহার করবেন না।
+      </div>
+
+      <div class="action-grid">
+        <div class="action-item highlight">
+          <span class="action-icon">💸</span>
+          <span id="actSend">সেন্ড মানি</span>
+        </div>
+        <div class="action-item">
+          <span class="action-icon">📱</span>
+          <span id="actRecharge">রিচার্জ</span>
+        </div>
+        <div class="action-item">
+          <span class="action-icon">🏧</span>
+          <span id="actCashout">ক্যাশ আউট</span>
+        </div>
+        <div class="action-item">
+          <span class="action-icon">🛍️</span>
+          <span id="actPayment">পেমেন্ট</span>
+        </div>
+      </div>
+
+      <div class="wallet-box">
+        <span class="wallet-num" id="walletNumber">01953234524</span>
+        <button class="copy-btn" id="copyBtn" onclick="copyWallet()">কপি করুন</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="trxInput" id="trxLabel">
+          লেনদেনের TrxID নম্বরটি লিখুন <span class="req">(প্রয়োজন)</span>
+        </label>
+        <input
+          type="text"
+          id="trxInput"
+          class="trx-input"
+          placeholder="TrxID অবশ্যই পূরণ করতে হবে!"
+        />
+      </div>
+
+      <button class="submit-btn" id="submitBtn" onclick="confirmPayment()">নিশ্চিত</button>
+
+      <div class="receipt-box" id="receiptBox"></div>
+
+      <div class="warning-box">
+        <div class="warn-head" id="warnHead">সতর্কতাঃ</div>
+        <p id="warnText">
+          লেনদেন আইডি (TrxID) সঠিকভাবে পূরণ করতে হবে। অনুগ্রহ করে নিশ্চিত হয়ে নিন যে আপনি নির্ধারিত ওয়ালেট নম্বরে Send Money করছেন।
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const numbers = {
+      bkash: '01953234524',
+      nagad: '01878547647'
+    };
+
+    let currentMethod = 'bkash';
+    let currentLang = 'bn';
+
+    const params = new URLSearchParams(window.location.search);
+    const rawAmount = params.get('amount');
+    const amountText = rawAmount && rawAmount.trim() !== '' ? rawAmount.trim() : '1000';
+
+    const i18n = {
+      bn: {
+        amtLabel: 'নির্ধারিত পরিমাণ',
+        alertBanner: `আপনি যদি টাকার পরিমাণ পরিবর্তন করেন (BDT ${amountText}), পেমেন্ট যাচাই করতে সমস্যা হতে পারে।`,
+        bkashTitle: 'bKash Deposit',
+        nagadTitle: 'Nagad Deposit',
+        badge: 'Personal / Send Money',
+        walletTitle: 'Wallet No *',
+        walletDesc: 'এই নম্বরটি শুধুমাত্র গ্রহণ করে <strong>"সেন্ড মানি" (Send Money)</strong>। Cash Out ব্যবহার করবেন না।',
+        actSend: 'সেন্ড মানি',
+        actRecharge: 'রিচার্জ',
+        actCashout: 'ক্যাশ আউট',
+        actPayment: 'পেমেন্ট',
+        copy: 'কপি করুন',
+        copied: 'কপি হয়েছে!',
+        trxLabel: 'লেনদেনের TrxID নম্বরটি লিখুন <span class="req">(প্রয়োজন)</span>',
+        trxPlaceholder: 'TrxID অবশ্যই পূরণ করতে হবে!',
+        submit: 'নিশ্চিত',
+        warnHead: 'সতর্কতাঃ',
+        warnText: 'লেনদেন আইডি (TrxID) সঠিকভাবে পূরণ করতে হবে। অনুগ্রহ করে নিশ্চিত হয়ে নিন যে আপনি নির্ধারিত ওয়ালেট নম্বরে Send Money করছেন।',
+        needTrx: 'অনুগ্রহ করে সঠিক TrxID লিখুন।',
+        receiptTitle: 'পেমেন্ট তথ্য সংরক্ষিত হয়েছে',
+        methodLabel: 'মাধ্যম',
+        numLabel: 'নম্বর',
+        trxValLabel: 'TrxID'
+      },
+      en: {
+        amtLabel: 'Amount to Pay',
+        alertBanner: `Do not change the amount (BDT ${amountText}), otherwise verification may be delayed.`,
+        bkashTitle: 'bKash Deposit',
+        nagadTitle: 'Nagad Deposit',
+        badge: 'Personal / Send Money',
+        walletTitle: 'Wallet No *',
+        walletDesc: 'This number accepts <strong>"Send Money"</strong> only. Do not use Cash Out.',
+        actSend: 'Send Money',
+        actRecharge: 'Recharge',
+        actCashout: 'Cash Out',
+        actPayment: 'Payment',
+        copy: 'Copy',
+        copied: 'Copied!',
+        trxLabel: 'Enter Transaction TrxID <span class="req">(Required)</span>',
+        trxPlaceholder: 'TrxID is required!',
+        submit: 'Confirm',
+        warnHead: 'Warning:',
+        warnText: 'Please enter a valid TrxID and ensure you Send Money to the exact wallet number shown above.',
+        needTrx: 'Please enter a valid TrxID.',
+        receiptTitle: 'Payment Details Ready',
+        methodLabel: 'Method',
+        numLabel: 'Wallet',
+        trxValLabel: 'TrxID'
+      }
+    };
+
+    function renderUI() {
+      const t = i18n[currentLang];
+      document.getElementById('amtLabel').innerText = t.amtLabel;
+      document.getElementById('amtValue').innerText = `BDT ${amountText}`;
+      document.getElementById('alertBanner').innerText = t.alertBanner;
+
+      document.getElementById('tabBkash').classList.toggle('active', currentMethod === 'bkash');
+      document.getElementById('tabNagad').classList.toggle('active', currentMethod === 'nagad');
+
+      const banner = document.getElementById('methodBanner');
+      banner.className = `method-banner ${currentMethod}`;
+      document.getElementById('methodName').innerText =
+        currentMethod === 'bkash' ? t.bkashTitle : t.nagadTitle;
+      document.getElementById('methodBadge').innerText = t.badge;
+
+      document.getElementById('walletTitle').innerText = t.walletTitle;
+      document.getElementById('walletDesc').innerHTML = t.walletDesc;
+      document.getElementById('actSend').innerText = t.actSend;
+      document.getElementById('actRecharge').innerText = t.actRecharge;
+      document.getElementById('actCashout').innerText = t.actCashout;
+      document.getElementById('actPayment').innerText = t.actPayment;
+
+      document.getElementById('walletNumber').innerText = numbers[currentMethod];
+      const copyBtn = document.getElementById('copyBtn');
+      copyBtn.classList.remove('copied');
+      copyBtn.innerText = t.copy;
+
+      document.getElementById('trxLabel').innerHTML = t.trxLabel;
+      document.getElementById('trxInput').placeholder = t.trxPlaceholder;
+      document.getElementById('submitBtn').innerText = t.submit;
+      document.getElementById('warnHead').innerText = t.warnHead;
+      document.getElementById('warnText').innerText = t.warnText;
+
+      document.getElementById('btnBn').classList.toggle('active', currentLang === 'bn');
+      document.getElementById('btnEn').classList.toggle('active', currentLang === 'en');
+    }
+
+    function selectMethod(method) {
+      currentMethod = method;
+      document.getElementById('receiptBox').style.display = 'none';
+      renderUI();
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      renderUI();
+    }
+
+    function copyWallet() {
+      const num = numbers[currentMethod];
+      const t = i18n[currentLang];
+      navigator.clipboard.writeText(num).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.innerText = t.copied;
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = t.copy;
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+
+    function confirmPayment() {
+      const trx = document.getElementById('trxInput').value.trim();
+      const t = i18n[currentLang];
+      const receipt = document.getElementById('receiptBox');
+
+      if (!trx) {
+        alert(t.needTrx);
+        document.getElementById('trxInput').focus();
+        return;
+      }
+
+      receipt.style.display = 'block';
+      receipt.innerHTML = `
+        <strong>${t.receiptTitle}</strong><br/>
+        ${t.methodLabel}: <strong>${currentMethod.toUpperCase()}</strong><br/>
+        ${t.amtLabel}: <strong>BDT ${amountText}</strong><br/>
+        ${t.numLabel}: <strong>${numbers[currentMethod]}</strong><br/>
+        ${t.trxValLabel}: <strong>${trx}</strong>
+      `;
+    }
+
+    renderUI();
+  </script>
+</body>
+</html>

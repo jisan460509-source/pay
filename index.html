@@ -266,6 +266,7 @@
       margin-bottom: 4px;
     }
     .generator-box {
+      display: none;
       margin-top: 18px;
       padding: 14px;
       background: #f8fafc;
@@ -391,4 +392,284 @@
         </div>
         <div class="action-item">
           <span class="action-icon">🛍️</span>
-          <span id="act
+          <span id="actPayment">পেমেন্ট</span>
+        </div>
+      </div>
+
+      <div class="wallet-box">
+        <span class="wallet-num" id="walletNumber">01953234524</span>
+        <button class="copy-btn" id="copyBtn" onclick="copyWallet()">কপি করুন</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="trxInput" id="trxLabel">
+          লেনদেনের TrxID নম্বরটি লিখুন <span class="req">(প্রয়োজন)</span>
+        </label>
+        <input
+          type="text"
+          id="trxInput"
+          class="trx-input"
+          placeholder="TrxID অবশ্যই পূরণ করতে হবে!"
+        />
+      </div>
+
+      <button class="submit-btn" id="submitBtn" onclick="confirmPayment()">নিশ্চিত</button>
+
+      <div class="receipt-box" id="receiptBox"></div>
+
+      <div class="warning-box">
+        <div class="warn-head" id="warnHead">সতর্কতাঃ</div>
+        <p id="warnText">
+          লেনদেন আইডি (TrxID) সঠিকভাবে পূরণ করতে হবে। অনুগ্রহ করে নিশ্চিত হয়ে নিন যে আপনি নির্ধারিত ওয়ালেট নম্বরে Send Money করছেন।
+        </p>
+      </div>
+
+      <div class="generator-box" id="generatorBox">
+        <div class="gen-header">
+          <span class="gen-title" id="genTitle">কাস্টমার পেমেন্ট লিংক জেনারেটর</span>
+        </div>
+        <div class="gen-grid">
+          <input
+            type="number"
+            id="genAmount"
+            class="gen-input"
+            placeholder="টাকার পরিমাণ (যেমন: 2500)"
+            min="1"
+          />
+          <input
+            type="text"
+            id="genNote"
+            class="gen-input"
+            placeholder="নোট / অর্ডার আইডি (ঐচ্ছিক)"
+          />
+        </div>
+        <button class="gen-btn" id="genBtn" onclick="generateCustomerLink()">লিংক তৈরি করুন</button>
+        <div class="gen-result" id="genResult">
+          <div class="gen-link-text" id="genLinkText"></div>
+          <button class="gen-copy-btn" id="genCopyBtn" onclick="copyGeneratedLink()">লিংক কপি করুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const numbers = {
+      bkash: '01953234524',
+      nagad: '01878547647'
+    };
+
+    let currentMethod = 'bkash';
+    let currentLang = 'bn';
+
+    const params = new URLSearchParams(window.location.search);
+    const rawAmount = params.get('amount');
+    const rawNote = params.get('note');
+    const isAdmin = params.get('admin') === '1';
+    const amountText = rawAmount && rawAmount.trim() !== '' ? rawAmount.trim() : '1000';
+    const noteText = rawNote && rawNote.trim() !== '' ? rawNote.trim() : '';
+
+    const i18n = {
+      bn: {
+        amtLabel: 'নির্ধারিত পরিমাণ',
+        bkashTitle: 'bKash Deposit',
+        nagadTitle: 'Nagad Deposit',
+        badge: 'Personal / Send Money',
+        walletTitle: 'Wallet No *',
+        walletDesc: 'এই নম্বরটি শুধুমাত্র গ্রহণ করে <strong>"সেন্ড মানি" (Send Money)</strong>। Cash Out ব্যবহার করবেন না।',
+        actSend: 'সেন্ড মানি',
+        actRecharge: 'রিচার্জ',
+        actCashout: 'ক্যাশ আউট',
+        actPayment: 'পেমেন্ট',
+        copy: 'কপি করুন',
+        copied: 'কপি হয়েছে!',
+        trxLabel: 'লেনদেনের TrxID নম্বরটি লিখুন <span class="req">(প্রয়োজন)</span>',
+        trxPlaceholder: 'TrxID অবশ্যই পূরণ করতে হবে!',
+        submit: 'নিশ্চিত',
+        warnHead: 'সতর্কতাঃ',
+        warnText: 'লেনদেন আইডি (TrxID) সঠিকভাবে পূরণ করতে হবে। অনুগ্রহ করে নিশ্চিত হয়ে নিন যে আপনি নির্ধারিত ওয়ালেট নম্বরে Send Money করছেন।',
+        needTrx: 'অনুগ্রহ করে সঠিক TrxID লিখুন।',
+        receiptTitle: 'পেমেন্ট তথ্য সংরক্ষিত হয়েছে',
+        methodLabel: 'মাধ্যম',
+        numLabel: 'নম্বর',
+        trxValLabel: 'TrxID',
+        notePrefix: 'নোট',
+        genTitle: 'কাস্টমার পেমেন্ট লিংক জেনারেটর',
+        genAmtPlaceholder: 'টাকার পরিমাণ (যেমন: 2500)',
+        genNotePlaceholder: 'নোট / অর্ডার আইডি (ঐচ্ছিক)',
+        genBtn: 'লিংক তৈরি করুন',
+        genCopy: 'লিংক কপি করুন',
+        genCopied: 'লিংক কপি হয়েছে!',
+        needAmount: 'অনুগ্রহ করে টাকার পরিমাণ লিখুন।'
+      },
+      en: {
+        amtLabel: 'Amount to Pay',
+        bkashTitle: 'bKash Deposit',
+        nagadTitle: 'Nagad Deposit',
+        badge: 'Personal / Send Money',
+        walletTitle: 'Wallet No *',
+        walletDesc: 'This number accepts <strong>"Send Money"</strong> only. Do not use Cash Out.',
+        actSend: 'Send Money',
+        actRecharge: 'Recharge',
+        actCashout: 'Cash Out',
+        actPayment: 'Payment',
+        copy: 'Copy',
+        copied: 'Copied!',
+        trxLabel: 'Enter Transaction TrxID <span class="req">(Required)</span>',
+        trxPlaceholder: 'TrxID is required!',
+        submit: 'Confirm',
+        warnHead: 'Warning:',
+        warnText: 'Please enter a valid TrxID and ensure you Send Money to the exact wallet number shown above.',
+        needTrx: 'Please enter a valid TrxID.',
+        receiptTitle: 'Payment Details Ready',
+        methodLabel: 'Method',
+        numLabel: 'Wallet',
+        trxValLabel: 'TrxID',
+        notePrefix: 'Note',
+        genTitle: 'Customer Payment Link Generator',
+        genAmtPlaceholder: 'Amount (e.g. 2500)',
+        genNotePlaceholder: 'Note / Order ID (optional)',
+        genBtn: 'Generate Link',
+        genCopy: 'Copy Link',
+        genCopied: 'Link Copied!',
+        needAmount: 'Please enter an amount.'
+      }
+    };
+
+    function renderUI() {
+      const t = i18n[currentLang];
+      document.getElementById('amtLabel').innerText = t.amtLabel;
+      document.getElementById('amtValue').innerText = `BDT ${amountText}`;
+
+      const noteEl = document.getElementById('noteTag');
+      if (noteText) {
+        noteEl.style.display = 'inline-block';
+        noteEl.innerText = `${t.notePrefix}: ${noteText}`;
+      } else {
+        noteEl.style.display = 'none';
+      }
+
+      document.getElementById('tabBkash').classList.toggle('active', currentMethod === 'bkash');
+      document.getElementById('tabNagad').classList.toggle('active', currentMethod === 'nagad');
+
+      const banner = document.getElementById('methodBanner');
+      banner.className = `method-banner ${currentMethod}`;
+      document.getElementById('methodName').innerText =
+        currentMethod === 'bkash' ? t.bkashTitle : t.nagadTitle;
+      document.getElementById('methodBadge').innerText = t.badge;
+
+      document.getElementById('walletTitle').innerText = t.walletTitle;
+      document.getElementById('walletDesc').innerHTML = t.walletDesc;
+      document.getElementById('actSend').innerText = t.actSend;
+      document.getElementById('actRecharge').innerText = t.actRecharge;
+      document.getElementById('actCashout').innerText = t.actCashout;
+      document.getElementById('actPayment').innerText = t.actPayment;
+
+      document.getElementById('walletNumber').innerText = numbers[currentMethod];
+      const copyBtn = document.getElementById('copyBtn');
+      copyBtn.classList.remove('copied');
+      copyBtn.innerText = t.copy;
+
+      document.getElementById('trxLabel').innerHTML = t.trxLabel;
+      document.getElementById('trxInput').placeholder = t.trxPlaceholder;
+      document.getElementById('submitBtn').innerText = t.submit;
+      document.getElementById('warnHead').innerText = t.warnHead;
+      document.getElementById('warnText').innerText = t.warnText;
+
+      document.getElementById('generatorBox').style.display = isAdmin ? 'block' : 'none';
+      document.getElementById('genTitle').innerText = t.genTitle;
+      document.getElementById('genAmount').placeholder = t.genAmtPlaceholder;
+      document.getElementById('genNote').placeholder = t.genNotePlaceholder;
+      document.getElementById('genBtn').innerText = t.genBtn;
+      document.getElementById('genCopyBtn').innerText = t.genCopy;
+
+      document.getElementById('btnBn').classList.toggle('active', currentLang === 'bn');
+      document.getElementById('btnEn').classList.toggle('active', currentLang === 'en');
+    }
+
+    function selectMethod(method) {
+      currentMethod = method;
+      document.getElementById('receiptBox').style.display = 'none';
+      renderUI();
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      renderUI();
+    }
+
+    function copyWallet() {
+      const num = numbers[currentMethod];
+      const t = i18n[currentLang];
+      navigator.clipboard.writeText(num).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.innerText = t.copied;
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = t.copy;
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+
+    function confirmPayment() {
+      const trx = document.getElementById('trxInput').value.trim();
+      const t = i18n[currentLang];
+      const receipt = document.getElementById('receiptBox');
+
+      if (!trx) {
+        alert(t.needTrx);
+        document.getElementById('trxInput').focus();
+        return;
+      }
+
+      const noteLine = noteText ? `${t.notePrefix}: <strong>${noteText}</strong><br/>` : '';
+      receipt.style.display = 'block';
+      receipt.innerHTML = `
+        <strong>${t.receiptTitle}</strong><br/>
+        ${t.methodLabel}: <strong>${currentMethod.toUpperCase()}</strong><br/>
+        ${t.amtLabel}: <strong>BDT ${amountText}</strong><br/>
+        ${noteLine}
+        ${t.numLabel}: <strong>${numbers[currentMethod]}</strong><br/>
+        ${t.trxValLabel}: <strong>${trx}</strong>
+      `;
+    }
+
+    function generateCustomerLink() {
+      const amt = document.getElementById('genAmount').value.trim();
+      const note = document.getElementById('genNote').value.trim();
+      const t = i18n[currentLang];
+
+      if (!amt) {
+        alert(t.needAmount);
+        document.getElementById('genAmount').focus();
+        return;
+      }
+
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      const urlObj = new URL(baseUrl);
+      urlObj.searchParams.set('amount', amt);
+      if (note) {
+        urlObj.searchParams.set('note', note);
+      }
+
+      const resultBox = document.getElementById('genResult');
+      document.getElementById('genLinkText').innerText = urlObj.toString();
+      resultBox.style.display = 'block';
+    }
+
+    function copyGeneratedLink() {
+      const linkText = document.getElementById('genLinkText').innerText;
+      const t = i18n[currentLang];
+      navigator.clipboard.writeText(linkText).then(() => {
+        const btn = document.getElementById('genCopyBtn');
+        btn.innerText = t.genCopied;
+        setTimeout(() => {
+          btn.innerText = t.genCopy;
+        }, 2000);
+      });
+    }
+
+    renderUI();
+  </script>
+</body>
+</html>

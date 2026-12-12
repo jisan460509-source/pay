@@ -45,6 +45,18 @@
       font-weight: 800;
       letter-spacing: 0.4px;
     }
+    .amount-box .note-tag {
+      display: none;
+      margin-top: 4px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 2px 8px;
+      border-radius: 6px;
+      max-width: 260px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .lang-toggle {
       display: flex;
       background: rgba(255, 255, 255, 0.18);
@@ -64,16 +76,6 @@
     .lang-btn.active {
       background: #ffffff;
       color: #0f766e;
-    }
-    .alert-banner {
-      background: #fef2f2;
-      color: #b91c1c;
-      border-bottom: 1px solid #fecaca;
-      padding: 10px 16px;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: center;
-      line-height: 1.45;
     }
     .body-pad {
       padding: 16px;
@@ -263,6 +265,81 @@
       font-weight: 800;
       margin-bottom: 4px;
     }
+    .generator-box {
+      margin-top: 18px;
+      padding: 14px;
+      background: #f8fafc;
+      border: 1.5px dashed #0f766e;
+      border-radius: 12px;
+    }
+    .gen-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .gen-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f766e;
+    }
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .gen-input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #ffffff;
+      outline: none;
+    }
+    .gen-input:focus {
+      border-color: #0f766e;
+    }
+    .gen-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .gen-btn:hover {
+      background: #115e59;
+    }
+    .gen-result {
+      display: none;
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .gen-link-text {
+      font-size: 12px;
+      color: #0f766e;
+      word-break: break-all;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .gen-copy-btn {
+      border: none;
+      background: #111827;
+      color: #ffffff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -271,15 +348,12 @@
       <div class="amount-box">
         <div class="label" id="amtLabel">নির্ধারিত পরিমাণ</div>
         <div class="value" id="amtValue">BDT 1000</div>
+        <div class="note-tag" id="noteTag"></div>
       </div>
       <div class="lang-toggle">
         <button class="lang-btn active" id="btnBn" onclick="setLang('bn')">বাং</button>
         <button class="lang-btn" id="btnEn" onclick="setLang('en')">EN</button>
       </div>
-    </div>
-
-    <div class="alert-banner" id="alertBanner">
-      আপনি যদি টাকার পরিমাণ পরিবর্তন করেন, পেমেন্ট যাচাই করতে সমস্যা হতে পারে।
     </div>
 
     <div class="body-pad">
@@ -317,190 +391,4 @@
         </div>
         <div class="action-item">
           <span class="action-icon">🛍️</span>
-          <span id="actPayment">পেমেন্ট</span>
-        </div>
-      </div>
-
-      <div class="wallet-box">
-        <span class="wallet-num" id="walletNumber">01953234524</span>
-        <button class="copy-btn" id="copyBtn" onclick="copyWallet()">কপি করুন</button>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label" for="trxInput" id="trxLabel">
-          লেনদেনের TrxID নম্বরটি লিখুন <span class="req">(প্রয়োজন)</span>
-        </label>
-        <input
-          type="text"
-          id="trxInput"
-          class="trx-input"
-          placeholder="TrxID অবশ্যই পূরণ করতে হবে!"
-        />
-      </div>
-
-      <button class="submit-btn" id="submitBtn" onclick="confirmPayment()">নিশ্চিত</button>
-
-      <div class="receipt-box" id="receiptBox"></div>
-
-      <div class="warning-box">
-        <div class="warn-head" id="warnHead">সতর্কতাঃ</div>
-        <p id="warnText">
-          লেনদেন আইডি (TrxID) সঠিকভাবে পূরণ করতে হবে। অনুগ্রহ করে নিশ্চিত হয়ে নিন যে আপনি নির্ধারিত ওয়ালেট নম্বরে Send Money করছেন।
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const numbers = {
-      bkash: '01953234524',
-      nagad: '01878547647'
-    };
-
-    let currentMethod = 'bkash';
-    let currentLang = 'bn';
-
-    const params = new URLSearchParams(window.location.search);
-    const rawAmount = params.get('amount');
-    const amountText = rawAmount && rawAmount.trim() !== '' ? rawAmount.trim() : '1000';
-
-    const i18n = {
-      bn: {
-        amtLabel: 'নির্ধারিত পরিমাণ',
-        alertBanner: `আপনি যদি টাকার পরিমাণ পরিবর্তন করেন (BDT ${amountText}), পেমেন্ট যাচাই করতে সমস্যা হতে পারে।`,
-        bkashTitle: 'bKash Deposit',
-        nagadTitle: 'Nagad Deposit',
-        badge: 'Personal / Send Money',
-        walletTitle: 'Wallet No *',
-        walletDesc: 'এই নম্বরটি শুধুমাত্র গ্রহণ করে <strong>"সেন্ড মানি" (Send Money)</strong>। Cash Out ব্যবহার করবেন না।',
-        actSend: 'সেন্ড মানি',
-        actRecharge: 'রিচার্জ',
-        actCashout: 'ক্যাশ আউট',
-        actPayment: 'পেমেন্ট',
-        copy: 'কপি করুন',
-        copied: 'কপি হয়েছে!',
-        trxLabel: 'লেনদেনের TrxID নম্বরটি লিখুন <span class="req">(প্রয়োজন)</span>',
-        trxPlaceholder: 'TrxID অবশ্যই পূরণ করতে হবে!',
-        submit: 'নিশ্চিত',
-        warnHead: 'সতর্কতাঃ',
-        warnText: 'লেনদেন আইডি (TrxID) সঠিকভাবে পূরণ করতে হবে। অনুগ্রহ করে নিশ্চিত হয়ে নিন যে আপনি নির্ধারিত ওয়ালেট নম্বরে Send Money করছেন।',
-        needTrx: 'অনুগ্রহ করে সঠিক TrxID লিখুন।',
-        receiptTitle: 'পেমেন্ট তথ্য সংরক্ষিত হয়েছে',
-        methodLabel: 'মাধ্যম',
-        numLabel: 'নম্বর',
-        trxValLabel: 'TrxID'
-      },
-      en: {
-        amtLabel: 'Amount to Pay',
-        alertBanner: `Do not change the amount (BDT ${amountText}), otherwise verification may be delayed.`,
-        bkashTitle: 'bKash Deposit',
-        nagadTitle: 'Nagad Deposit',
-        badge: 'Personal / Send Money',
-        walletTitle: 'Wallet No *',
-        walletDesc: 'This number accepts <strong>"Send Money"</strong> only. Do not use Cash Out.',
-        actSend: 'Send Money',
-        actRecharge: 'Recharge',
-        actCashout: 'Cash Out',
-        actPayment: 'Payment',
-        copy: 'Copy',
-        copied: 'Copied!',
-        trxLabel: 'Enter Transaction TrxID <span class="req">(Required)</span>',
-        trxPlaceholder: 'TrxID is required!',
-        submit: 'Confirm',
-        warnHead: 'Warning:',
-        warnText: 'Please enter a valid TrxID and ensure you Send Money to the exact wallet number shown above.',
-        needTrx: 'Please enter a valid TrxID.',
-        receiptTitle: 'Payment Details Ready',
-        methodLabel: 'Method',
-        numLabel: 'Wallet',
-        trxValLabel: 'TrxID'
-      }
-    };
-
-    function renderUI() {
-      const t = i18n[currentLang];
-      document.getElementById('amtLabel').innerText = t.amtLabel;
-      document.getElementById('amtValue').innerText = `BDT ${amountText}`;
-      document.getElementById('alertBanner').innerText = t.alertBanner;
-
-      document.getElementById('tabBkash').classList.toggle('active', currentMethod === 'bkash');
-      document.getElementById('tabNagad').classList.toggle('active', currentMethod === 'nagad');
-
-      const banner = document.getElementById('methodBanner');
-      banner.className = `method-banner ${currentMethod}`;
-      document.getElementById('methodName').innerText =
-        currentMethod === 'bkash' ? t.bkashTitle : t.nagadTitle;
-      document.getElementById('methodBadge').innerText = t.badge;
-
-      document.getElementById('walletTitle').innerText = t.walletTitle;
-      document.getElementById('walletDesc').innerHTML = t.walletDesc;
-      document.getElementById('actSend').innerText = t.actSend;
-      document.getElementById('actRecharge').innerText = t.actRecharge;
-      document.getElementById('actCashout').innerText = t.actCashout;
-      document.getElementById('actPayment').innerText = t.actPayment;
-
-      document.getElementById('walletNumber').innerText = numbers[currentMethod];
-      const copyBtn = document.getElementById('copyBtn');
-      copyBtn.classList.remove('copied');
-      copyBtn.innerText = t.copy;
-
-      document.getElementById('trxLabel').innerHTML = t.trxLabel;
-      document.getElementById('trxInput').placeholder = t.trxPlaceholder;
-      document.getElementById('submitBtn').innerText = t.submit;
-      document.getElementById('warnHead').innerText = t.warnHead;
-      document.getElementById('warnText').innerText = t.warnText;
-
-      document.getElementById('btnBn').classList.toggle('active', currentLang === 'bn');
-      document.getElementById('btnEn').classList.toggle('active', currentLang === 'en');
-    }
-
-    function selectMethod(method) {
-      currentMethod = method;
-      document.getElementById('receiptBox').style.display = 'none';
-      renderUI();
-    }
-
-    function setLang(lang) {
-      currentLang = lang;
-      renderUI();
-    }
-
-    function copyWallet() {
-      const num = numbers[currentMethod];
-      const t = i18n[currentLang];
-      navigator.clipboard.writeText(num).then(() => {
-        const btn = document.getElementById('copyBtn');
-        btn.innerText = t.copied;
-        btn.classList.add('copied');
-        setTimeout(() => {
-          btn.innerText = t.copy;
-          btn.classList.remove('copied');
-        }, 2000);
-      });
-    }
-
-    function confirmPayment() {
-      const trx = document.getElementById('trxInput').value.trim();
-      const t = i18n[currentLang];
-      const receipt = document.getElementById('receiptBox');
-
-      if (!trx) {
-        alert(t.needTrx);
-        document.getElementById('trxInput').focus();
-        return;
-      }
-
-      receipt.style.display = 'block';
-      receipt.innerHTML = `
-        <strong>${t.receiptTitle}</strong><br/>
-        ${t.methodLabel}: <strong>${currentMethod.toUpperCase()}</strong><br/>
-        ${t.amtLabel}: <strong>BDT ${amountText}</strong><br/>
-        ${t.numLabel}: <strong>${numbers[currentMethod]}</strong><br/>
-        ${t.trxValLabel}: <strong>${trx}</strong>
-      `;
-    }
-
-    renderUI();
-  </script>
-</body>
-</html>
+          <span id="act

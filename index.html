@@ -48,11 +48,11 @@
     .amount-box .note-tag {
       display: none;
       margin-top: 4px;
-      font-size: 12px;
+      font-size: 11px;
       background: rgba(255, 255, 255, 0.18);
       padding: 2px 8px;
       border-radius: 6px;
-      max-width: 260px;
+      max-width: 270px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -84,7 +84,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .method-tab {
       border: 2px solid #e5e7eb;
@@ -109,6 +109,31 @@
       border-color: #f7941d;
       background: #fff7ed;
       color: #c2410c;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: #f3f4f6;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #4b5563;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .mode-btn.active {
+      background: #ffffff;
+      color: #111827;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
     .method-banner {
       color: #ffffff;
@@ -171,6 +196,27 @@
       font-size: 18px;
       display: block;
       margin-bottom: 4px;
+    }
+    .num-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .num-chip {
+      border: 1.5px solid #d1d5db;
+      background: #f9fafb;
+      color: #111827;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .num-chip.active {
+      border-color: #0f766e;
+      background: #f0fdfa;
+      color: #0f766e;
     }
     .wallet-box {
       display: flex;
@@ -288,9 +334,9 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-    .gen-input {
+    .gen-input, .gen-select {
       width: 100%;
       padding: 9px 10px;
       border: 1px solid #cbd5e1;
@@ -299,13 +345,14 @@
       background: #ffffff;
       outline: none;
     }
-    .gen-input:focus {
+    .gen-input:focus, .gen-select:focus {
       border-color: #0f766e;
     }
     .gen-btn-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+      margin-top: 4px;
     }
     .gen-btn {
       width: 100%;
@@ -390,18 +437,21 @@
         </button>
       </div>
 
+      <div class="mode-switch" id="modeSwitch">
+        <button class="mode-btn active" id="modeSend" onclick="selectMode('send')">Send Money</button>
+        <button class="mode-btn" id="modeCashout" onclick="selectMode('cashout')">Cash Out</button>
+      </div>
+
       <div class="method-banner bkash" id="methodBanner">
         <span id="methodName">bKash Deposit</span>
-        <span class="sub" id="methodBadge">Personal / Send Money</span>
+        <span class="sub" id="methodBadge">Send Money</span>
       </div>
 
       <div class="section-title" id="walletTitle">Wallet No *</div>
-      <div class="section-sub" id="walletDesc">
-        এই নম্বরটি শুধুমাত্র গ্রহণ করে <strong>"সেন্ড মানি" (Send Money)</strong>। Cash Out ব্যবহার করবেন না।
-      </div>
+      <div class="section-sub" id="walletDesc"></div>
 
       <div class="action-grid">
-        <div class="action-item highlight">
+        <div class="action-item" id="actBoxSend">
           <span class="action-icon">💸</span>
           <span id="actSend">সেন্ড মানি</span>
         </div>
@@ -409,7 +459,7 @@
           <span class="action-icon">📱</span>
           <span id="actRecharge">রিচার্জ</span>
         </div>
-        <div class="action-item">
+        <div class="action-item" id="actBoxCashout">
           <span class="action-icon">🏧</span>
           <span id="actCashout">ক্যাশ আউট</span>
         </div>
@@ -418,6 +468,8 @@
           <span id="actPayment">পেমেন্ট</span>
         </div>
       </div>
+
+      <div class="num-selector" id="numSelector"></div>
 
       <div class="wallet-box">
         <span class="wallet-num" id="walletNumber">01953234524</span>
@@ -442,9 +494,7 @@
 
       <div class="warning-box">
         <div class="warn-head" id="warnHead">সতর্কতাঃ</div>
-        <p id="warnText">
-          লেনদেন আইডি (TrxID) সঠিকভাবে পূরণ করতে হবে। অনুগ্রহ করে নিশ্চিত হয়ে নিন যে আপনি নির্ধারিত ওয়ালেট নম্বরে Send Money করছেন।
-        </p>
+        <p id="warnText"></p>
       </div>
 
       <div class="generator-box" id="generatorBox">
@@ -463,8 +513,15 @@
             type="text"
             id="genNote"
             class="gen-input"
-            placeholder="নোট / অর্ডার আইডি (ঐচ্ছিক)"
+            placeholder="কাস্টম অর্ডার নং (ঐচ্ছিক)"
           />
+        </div>
+        <div class="gen-grid">
+          <select id="genMode" class="gen-select">
+            <option value="send">Send Money</option>
+            <option value="cashout">Cash Out</option>
+          </select>
+          <select id="genWallet" class="gen-select"></select>
         </div>
         <div class="gen-btn-row">
           <button class="gen-btn bkash-btn" id="genBkashBtn" onclick="generateCustomerLink('bkash')">
@@ -483,33 +540,102 @@
     </div>
   </div>
 
-  <script>
-    const numbers = {
-      bkash: '01953234524',
-      nagad: '01878547647'
+    <script>
+    const walletCatalog = {
+      bkash: {
+        send: ['01953234524', '01812314261'],
+        cashout: ['01833009091']
+      },
+      nagad: {
+        send: ['01878547647', '01812314261'],
+        cashout: ['01833009091']
+      }
     };
 
+    const SECRET_SALT = 'JP2026PAY';
+
+    function encodeToken(payloadObj) {
+      const jsonStr = JSON.stringify(payloadObj);
+      const b64 = btoa(unescape(encodeURIComponent(jsonStr)))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+      let hash = 0;
+      const checkStr = b64 + SECRET_SALT;
+      for (let i = 0; i < checkStr.length; i++) {
+        hash = ((hash << 5) - hash + checkStr.charCodeAt(i)) | 0;
+      }
+      const sig = Math.abs(hash).toString(16).padStart(8, '0');
+      return sig + b64;
+    }
+
+    function decodeToken(token) {
+      if (!token || token.length < 10) return null;
+      try {
+        const sig = token.slice(0, 8);
+        const b64 = token.slice(8);
+        let hash = 0;
+        const checkStr = b64 + SECRET_SALT;
+        for (let i = 0; i < checkStr.length; i++) {
+          hash = ((hash << 5) - hash + checkStr.charCodeAt(i)) | 0;
+        }
+        const expectedSig = Math.abs(hash).toString(16).padStart(8, '0');
+        if (sig !== expectedSig) return null;
+
+        let normB64 = b64.replace(/-/g, '+').replace(/_/g, '/');
+        while (normB64.length % 4) normB64 += '=';
+        const jsonStr = decodeURIComponent(escape(atob(normB64)));
+        return JSON.parse(jsonStr);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function makeOrderSn() {
+      let digits = '';
+      for (let i = 0; i < 18; i++) {
+        digits += Math.floor(Math.random() * 10);
+      }
+      return 'PC' + digits;
+    }
+
     const params = new URLSearchParams(window.location.search);
-    const rawAmount = params.get('amount');
-    const rawNote = params.get('note');
-    const rawMethod = (params.get('method') || '').toLowerCase();
     const isAdmin = params.get('admin') === '1';
+    const orderSnParam = (params.get('order_sn') || '').trim();
+    const tokenParam = (params.get('token') || '').trim();
+    const decoded = decodeToken(tokenParam);
+
+    const rawAmount = decoded && decoded.a ? String(decoded.a) : params.get('amount');
+    const rawMethod = (decoded && decoded.m ? decoded.m : params.get('method') || '').toLowerCase();
+    const rawMode = (decoded && decoded.md ? decoded.md : params.get('mode') || '').toLowerCase();
+    const rawWallet = (decoded && decoded.w ? decoded.w : params.get('wallet') || '').trim();
+    const rawOrder = orderSnParam || (decoded && decoded.o ? String(decoded.o) : (params.get('note') || ''));
 
     const lockedMethod = rawMethod === 'bkash' || rawMethod === 'nagad' ? rawMethod : null;
+    const lockedMode = rawMode === 'send' || rawMode === 'cashout' ? rawMode : null;
+
     let currentMethod = lockedMethod || 'bkash';
+    let currentMode = lockedMode || 'send';
     let currentLang = 'bn';
 
+    const listForCurrent = walletCatalog[currentMethod][currentMode];
+    let currentWallet = (rawWallet && listForCurrent.includes(rawWallet)) ? rawWallet : listForCurrent[0];
+
     const amountText = rawAmount && rawAmount.trim() !== '' ? rawAmount.trim() : '1000';
-    const noteText = rawNote && rawNote.trim() !== '' ? rawNote.trim() : '';
+    const orderText = rawOrder && rawOrder.trim() !== '' ? rawOrder.trim() : '';
 
     const i18n = {
       bn: {
         amtLabel: 'নির্ধারিত পরিমাণ',
         bkashTitle: 'bKash Deposit',
         nagadTitle: 'Nagad Deposit',
-        badge: 'Personal / Send Money',
+        sendBadge: 'Send Money',
+        cashoutBadge: 'Cash Out',
+        modeSend: 'সেন্ড মানি',
+        modeCashout: 'ক্যাশ আউট',
         walletTitle: 'Wallet No *',
-        walletDesc: 'এই নম্বরটি শুধুমাত্র গ্রহণ করে <strong>"সেন্ড মানি" (Send Money)</strong>। Cash Out ব্যবহার করবেন না।',
+        sendDesc: 'এই নম্বরটি শুধুমাত্র <strong>"সেন্ড মানি" (Send Money)</strong>-এর জন্য।',
+        cashoutDesc: 'এই নম্বরটি শুধুমাত্র <strong>"ক্যাশ আউট" (Cash Out)</strong>-এর জন্য।',
         actSend: 'সেন্ড মানি',
         actRecharge: 'রিচার্জ',
         actCashout: 'ক্যাশ আউট',
@@ -520,31 +646,35 @@
         trxPlaceholder: 'TrxID অবশ্যই পূরণ করতে হবে!',
         submit: 'নিশ্চিত',
         warnHead: 'সতর্কতাঃ',
-        warnText: 'লেনদেন আইডি (TrxID) সঠিকভাবে পূরণ করতে হবে। অনুগ্রহ করে নিশ্চিত হয়ে নিন যে আপনি নির্ধারিত ওয়ালেট নম্বরে Send Money করছেন।',
+        warnText: 'লেনদেন আইডি (TrxID) সঠিকভাবে পূরণ করতে হবে এবং নির্ধারিত মাধ্যম ও নম্বর যাচাই করে লেনদেন করুন।',
         needTrx: 'অনুগ্রহ করে সঠিক TrxID লিখুন।',
         receiptTitle: 'পেমেন্ট তথ্য সংরক্ষিত হয়েছে',
         methodLabel: 'মাধ্যম',
+        modeLabel: 'ধরন',
         numLabel: 'নম্বর',
         trxValLabel: 'TrxID',
-        notePrefix: 'নোট',
+        orderPrefix: 'অর্ডার নং',
         genTitle: 'কাস্টমার পেমেন্ট লিংক জেনারেটর',
         genAmtPlaceholder: 'টাকার পরিমাণ (যেমন: 2500)',
-        genNotePlaceholder: 'নোট / অর্ডার আইডি (ঐচ্ছিক)',
+        genNotePlaceholder: 'কাস্টম অর্ডার নং (ঐচ্ছিক)',
         genBkashBtn: 'bKash লিংক তৈরি করুন',
         genNagadBtn: 'Nagad লিংক তৈরি করুন',
         genCopy: 'লিংক কপি করুন',
         genCopied: 'লিংক কপি হয়েছে!',
         needAmount: 'অনুগ্রহ করে টাকার পরিমাণ লিখুন।',
-        onlyBkashTag: 'শুধুমাত্র bKash লিংক',
-        onlyNagadTag: 'শুধুমাত্র Nagad লিংক'
+        autoNumOption: 'সব নম্বর (কাস্টমার বেছে নেবে)'
       },
       en: {
         amtLabel: 'Amount to Pay',
         bkashTitle: 'bKash Deposit',
         nagadTitle: 'Nagad Deposit',
-        badge: 'Personal / Send Money',
+        sendBadge: 'Send Money',
+        cashoutBadge: 'Cash Out',
+        modeSend: 'Send Money',
+        modeCashout: 'Cash Out',
         walletTitle: 'Wallet No *',
-        walletDesc: 'This number accepts <strong>"Send Money"</strong> only. Do not use Cash Out.',
+        sendDesc: 'Use this number for <strong>"Send Money"</strong> only.',
+        cashoutDesc: 'Use this number for <strong>"Cash Out"</strong> only.',
         actSend: 'Send Money',
         actRecharge: 'Recharge',
         actCashout: 'Cash Out',
@@ -555,35 +685,69 @@
         trxPlaceholder: 'TrxID is required!',
         submit: 'Confirm',
         warnHead: 'Warning:',
-        warnText: 'Please enter a valid TrxID and ensure you Send Money to the exact wallet number shown above.',
+        warnText: 'Please enter a valid TrxID and verify the payment method, mode, and wallet number before sending.',
         needTrx: 'Please enter a valid TrxID.',
         receiptTitle: 'Payment Details Ready',
         methodLabel: 'Method',
+        modeLabel: 'Mode',
         numLabel: 'Wallet',
         trxValLabel: 'TrxID',
-        notePrefix: 'Note',
+        orderPrefix: 'Order SN',
         genTitle: 'Customer Payment Link Generator',
         genAmtPlaceholder: 'Amount (e.g. 2500)',
-        genNotePlaceholder: 'Note / Order ID (optional)',
+        genNotePlaceholder: 'Custom Order SN (optional)',
         genBkashBtn: 'Generate bKash Link',
         genNagadBtn: 'Generate Nagad Link',
         genCopy: 'Copy Link',
         genCopied: 'Link Copied!',
         needAmount: 'Please enter an amount.',
-        onlyBkashTag: 'bKash Only Link',
-        onlyNagadTag: 'Nagad Only Link'
+        autoNumOption: 'All numbers (customer picks)'
       }
     };
 
-    function renderUI() {
+    function syncWalletSelection() {
+      const available = walletCatalog[currentMethod][currentMode];
+      if (!available.includes(currentWallet)) {
+        currentWallet = available[0];
+      }
+    }
+
+    function populateGenWalletDropdown() {
       const t = i18n[currentLang];
+      const genModeVal = document.getElementById('genMode').value;
+      const selectEl = document.getElementById('genWallet');
+      const allNums = Array.from(
+        new Set([
+          ...walletCatalog.bkash[genModeVal],
+          ...walletCatalog.nagad[genModeVal]
+        ])
+      );
+
+      selectEl.innerHTML = '';
+      const autoOpt = document.createElement('option');
+      autoOpt.value = '';
+      autoOpt.textContent = t.autoNumOption;
+      selectEl.appendChild(autoOpt);
+
+      allNums.forEach((n) => {
+        const opt = document.createElement('option');
+        opt.value = n;
+        opt.textContent = n;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    function renderUI() {
+      syncWalletSelection();
+      const t = i18n[currentLang];
+
       document.getElementById('amtLabel').innerText = t.amtLabel;
       document.getElementById('amtValue').innerText = `BDT ${amountText}`;
 
       const noteEl = document.getElementById('noteTag');
-      if (noteText) {
+      if (orderText) {
         noteEl.style.display = 'inline-block';
-        noteEl.innerText = `${t.notePrefix}: ${noteText}`;
+        noteEl.innerText = `${t.orderPrefix}: ${orderText}`;
       } else {
         noteEl.style.display = 'none';
       }
@@ -592,20 +756,52 @@
       document.getElementById('tabBkash').classList.toggle('active', currentMethod === 'bkash');
       document.getElementById('tabNagad').classList.toggle('active', currentMethod === 'nagad');
 
+      document.getElementById('modeSwitch').style.display = lockedMode ? 'none' : 'grid';
+      document.getElementById('modeSend').innerText = t.modeSend;
+      document.getElementById('modeCashout').innerText = t.modeCashout;
+      document.getElementById('modeSend').classList.toggle('active', currentMode === 'send');
+      document.getElementById('modeCashout').classList.toggle('active', currentMode === 'cashout');
+
       const banner = document.getElementById('methodBanner');
       banner.className = `method-banner ${currentMethod}`;
       document.getElementById('methodName').innerText =
         currentMethod === 'bkash' ? t.bkashTitle : t.nagadTitle;
-      document.getElementById('methodBadge').innerText = t.badge;
+      document.getElementById('methodBadge').innerText =
+        currentMode === 'send' ? t.sendBadge : t.cashoutBadge;
 
       document.getElementById('walletTitle').innerText = t.walletTitle;
-      document.getElementById('walletDesc').innerHTML = t.walletDesc;
+      document.getElementById('walletDesc').innerHTML =
+        currentMode === 'send' ? t.sendDesc : t.cashoutDesc;
+
+      document.getElementById('actBoxSend').classList.toggle('highlight', currentMode === 'send');
+      document.getElementById('actBoxCashout').classList.toggle('highlight', currentMode === 'cashout');
       document.getElementById('actSend').innerText = t.actSend;
       document.getElementById('actRecharge').innerText = t.actRecharge;
       document.getElementById('actCashout').innerText = t.actCashout;
       document.getElementById('actPayment').innerText = t.actPayment;
 
-      document.getElementById('walletNumber').innerText = numbers[currentMethod];
+      const available = walletCatalog[currentMethod][currentMode];
+      const selectorEl = document.getElementById('numSelector');
+      selectorEl.innerHTML = '';
+      if (available.length > 1) {
+        selectorEl.style.display = 'flex';
+        available.forEach((num) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'num-chip' + (num === currentWallet ? ' active' : '');
+          btn.textContent = num;
+          btn.onclick = () => {
+            currentWallet = num;
+            document.getElementById('receiptBox').style.display = 'none';
+            renderUI();
+          };
+          selectorEl.appendChild(btn);
+        });
+      } else {
+        selectorEl.style.display = 'none';
+      }
+
+      document.getElementById('walletNumber').innerText = currentWallet;
       const copyBtn = document.getElementById('copyBtn');
       copyBtn.classList.remove('copied');
       copyBtn.innerText = t.copy;
@@ -624,6 +820,11 @@
       document.getElementById('genNagadBtn').innerText = t.genNagadBtn;
       document.getElementById('genCopyBtn').innerText = t.genCopy;
 
+      const genModeEl = document.getElementById('genMode');
+      genModeEl.options[0].text = t.modeSend;
+      genModeEl.options[1].text = t.modeCashout;
+      populateGenWalletDropdown();
+
       document.getElementById('btnBn').classList.toggle('active', currentLang === 'bn');
       document.getElementById('btnEn').classList.toggle('active', currentLang === 'en');
     }
@@ -635,15 +836,21 @@
       renderUI();
     }
 
+    function selectMode(mode) {
+      if (lockedMode) return;
+      currentMode = mode;
+      document.getElementById('receiptBox').style.display = 'none';
+      renderUI();
+    }
+
     function setLang(lang) {
       currentLang = lang;
       renderUI();
     }
 
     function copyWallet() {
-      const num = numbers[currentMethod];
       const t = i18n[currentLang];
-      navigator.clipboard.writeText(num).then(() => {
+      navigator.clipboard.writeText(currentWallet).then(() => {
         const btn = document.getElementById('copyBtn');
         btn.innerText = t.copied;
         btn.classList.add('copied');
@@ -665,21 +872,25 @@
         return;
       }
 
-      const noteLine = noteText ? `${t.notePrefix}: <strong>${noteText}</strong><br/>` : '';
+      const orderLine = orderText ? `${t.orderPrefix}: <strong>${orderText}</strong><br/>` : '';
+      const modeText = currentMode === 'send' ? t.modeSend : t.modeCashout;
       receipt.style.display = 'block';
       receipt.innerHTML = `
         <strong>${t.receiptTitle}</strong><br/>
+        ${orderLine}
         ${t.methodLabel}: <strong>${currentMethod.toUpperCase()}</strong><br/>
+        ${t.modeLabel}: <strong>${modeText}</strong><br/>
         ${t.amtLabel}: <strong>BDT ${amountText}</strong><br/>
-        ${noteLine}
-        ${t.numLabel}: <strong>${numbers[currentMethod]}</strong><br/>
+        ${t.numLabel}: <strong>${currentWallet}</strong><br/>
         ${t.trxValLabel}: <strong>${trx}</strong>
       `;
     }
 
     function generateCustomerLink(method) {
       const amt = document.getElementById('genAmount').value.trim();
-      const note = document.getElementById('genNote').value.trim();
+      const customOrder = document.getElementById('genNote').value.trim();
+      const genMode = document.getElementById('genMode').value;
+      const chosenWallet = document.getElementById('genWallet').value;
       const t = i18n[currentLang];
 
       if (!amt) {
@@ -688,16 +899,27 @@
         return;
       }
 
-      const baseUrl = `${window.location.origin}${window.location.pathname}`;
-      const urlObj = new URL(baseUrl);
-      urlObj.searchParams.set('method', method);
-      urlObj.searchParams.set('amount', amt);
-      if (note) {
-        urlObj.searchParams.set('note', note);
+      const orderSn = customOrder || makeOrderSn();
+      const payload = {
+        m: method,
+        md: genMode,
+        a: amt,
+        o: orderSn,
+        t: Date.now()
+      };
+      if (chosenWallet) {
+        payload.w = chosenWallet;
       }
 
-      document.getElementById('genBadge').innerText =
-        method === 'bkash' ? t.onlyBkashTag : t.onlyNagadTag;
+      const token = encodeToken(payload);
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      const urlObj = new URL(baseUrl);
+      urlObj.searchParams.set('order_sn', orderSn);
+      urlObj.searchParams.set('token', token);
+
+      const modeLabel = genMode === 'send' ? t.modeSend : t.modeCashout;
+      const methodLabel = method === 'bkash' ? 'bKash' : 'Nagad';
+      document.getElementById('genBadge').innerText = `${methodLabel} • ${modeLabel}`;
       document.getElementById('genLinkText').innerText = urlObj.toString();
       document.getElementById('genResult').style.display = 'block';
     }
@@ -714,9 +936,8 @@
       });
     }
 
+    document.getElementById('genMode').addEventListener('change', populateGenWalletDropdown);
     renderUI();
   </script>
 </body>
 </html>
-
-
